@@ -14,23 +14,31 @@ export async function GET(
   try {
     const upstream = await fetch(url, {
       headers: {
-        "User-Agent": "apex-f1-terminal/0.1 (+https://github.com/spicemonk47/apex-f1-terminal)",
+        "User-Agent": "apex-f1-terminal/0.1",
         Accept: "application/json"
       },
+      redirect: "follow",
       next: { revalidate: 3600 }
     });
+    const text = await upstream.text();
     if (!upstream.ok) {
       return NextResponse.json(
-        { MRData: {} },
-        { status: 200, headers: { "x-jolpica-status": String(upstream.status) } }
+        { MRData: {}, _debug: { url, status: upstream.status, body: text.slice(0, 400) } },
+        { status: 200 }
       );
     }
-    const data = await upstream.json();
-    return NextResponse.json(data);
-  } catch {
+    try {
+      return NextResponse.json(JSON.parse(text));
+    } catch {
+      return NextResponse.json(
+        { MRData: {}, _debug: { url, status: upstream.status, body: text.slice(0, 400) } },
+        { status: 200 }
+      );
+    }
+  } catch (err) {
     return NextResponse.json(
-      { MRData: {} },
-      { status: 200, headers: { "x-jolpica-status": "error" } }
+      { MRData: {}, _debug: { url, error: String(err) } },
+      { status: 200 }
     );
   }
 }
