@@ -48,7 +48,7 @@ export default function Page() {
         </span>
       </nav>
 
-      <main className="min-h-0 flex-1">
+      <main className="min-h-0 flex-1 overflow-auto">
         {tab === "LIVE" ? (
           <LiveBoard onSession={setSession} onFlag={setFlag} onFeed={setFeedOk} />
         ) : (

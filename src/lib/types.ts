@@ -66,6 +66,14 @@ export interface OpenF1Weather {
   wind_direction: number | null;
 }
 
+export interface OpenF1Location {
+  date: string;
+  driver_number: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface OpenF1RaceControl {
   date: string;
   category: string;

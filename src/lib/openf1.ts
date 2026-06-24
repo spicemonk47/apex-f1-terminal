@@ -7,6 +7,7 @@ import type {
   OpenF1Stint,
   OpenF1Weather,
   OpenF1RaceControl,
+  OpenF1Location,
   TowerRow
 } from "./types";
 import { ensureHash } from "./format";
@@ -35,6 +36,14 @@ export const getWeather = () =>
   );
 export const getRaceControl = () =>
   of1<OpenF1RaceControl[]>("race_control", { session_key: "latest" });
+
+// Fetch location samples in a date window. We use this both to seed the track
+// outline (a wide initial window) and to incrementally pull new samples.
+export async function getLocations(after?: string): Promise<OpenF1Location[]> {
+  const params: Record<string, string> = { session_key: "latest" };
+  if (after) params["date>"] = after;
+  return of1<OpenF1Location[]>("location", params);
+}
 
 // Keep only the most recent sample per driver from a time-series array.
 function latestPerDriver<T extends { driver_number: number; date?: string }>(rows: T[]): Map<number, T> {
