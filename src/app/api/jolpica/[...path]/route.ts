@@ -11,10 +11,14 @@ export async function GET(
   const search = req.nextUrl.search || "?limit=100";
   const url = `${BASE}/${joined}${search}`;
 
-  // The historical record is effectively immutable; the current season updates
-  // ~weekly. One hour of caching keeps us well under Jolpica's 500 req/hr limit.
   try {
-    const upstream = await fetch(url, { next: { revalidate: 3600 } });
+    const upstream = await fetch(url, {
+      headers: {
+        "User-Agent": "apex-f1-terminal/0.1 (+https://github.com/spicemonk47/apex-f1-terminal)",
+        Accept: "application/json"
+      },
+      next: { revalidate: 3600 }
+    });
     if (!upstream.ok) {
       return NextResponse.json(
         { MRData: {} },
@@ -24,6 +28,9 @@ export async function GET(
     const data = await upstream.json();
     return NextResponse.json(data);
   } catch {
-    return NextResponse.json({ MRData: {} }, { status: 200, headers: { "x-jolpica-status": "error" } });
+    return NextResponse.json(
+      { MRData: {} },
+      { status: 200, headers: { "x-jolpica-status": "error" } }
+    );
   }
 }

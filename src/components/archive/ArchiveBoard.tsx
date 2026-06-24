@@ -14,7 +14,7 @@ import { ScheduleTable } from "./ScheduleTable";
 import { teamColour } from "@/lib/teams";
 
 export function ArchiveBoard() {
-  const [season, setSeason] = useState<number>(SEASONS[0]);
+  const [season, setSeason] = useState<number>(2024);
   const [drivers, setDrivers] = useState<DriverStanding[]>([]);
   const [teams, setTeams] = useState<ConstructorStanding[]>([]);
   const [schedule, setSchedule] = useState<RaceSchedule[]>([]);
